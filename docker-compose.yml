@@ -1,0 +1,12 @@
+# "Remote" topology: the inference engine in its own container with its own CPU budget.
+# The Java frontend runs on the host and talks to it over the Docker network (port 8001).
+services:
+  engine:
+    build: { context: ., dockerfile: engine/Dockerfile }
+    image: reelserve-engine
+    command: ["--instances", "${ENGINE_INSTANCES:-4}", "--chunk", "${ENGINE_CHUNK:-8000}", "--max-queue", "${ENGINE_MAX_QUEUE:-32}"]
+    ports: ["8001:8001"]
+    volumes: ["./artifacts/v1:/artifacts:ro"]
+    deploy:
+      resources:
+        limits: { cpus: "${ENGINE_CPUS:-4}", memory: 2g }

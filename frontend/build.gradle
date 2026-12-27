@@ -1,0 +1,36 @@
+// Build with the Gradle wrapper (Gradle 8.x): ./gradlew installDist
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.google.protobuf' version '0.9.4'
+}
+
+repositories { mavenCentral() }
+
+def grpcVersion = '1.70.0'
+def protobufVersion = '3.25.5'   // the protobuf runtime grpc-java 1.70 is built against
+
+dependencies {
+    implementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
+    implementation "io.grpc:grpc-protobuf:${grpcVersion}"
+    implementation "io.grpc:grpc-stub:${grpcVersion}"
+    implementation "com.google.protobuf:protobuf-java:${protobufVersion}"
+    implementation 'com.microsoft.onnxruntime:onnxruntime:1.20.0'
+    compileOnly 'org.apache.tomcat:annotations-api:6.0.53'   // javax.annotation.Generated in gRPC stubs
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+
+sourceSets { main { proto { srcDir '../proto' } } }
+
+protobuf {
+    protoc { artifact = "com.google.protobuf:protoc:${protobufVersion}" }
+    plugins { grpc { artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}" } }
+    generateProtoTasks { all()*.plugins { grpc {} } }
+}
+
+application {
+    mainClass = 'dev.reelserve.frontend.Server'
+    applicationName = 'reelserve-frontend'
+    applicationDefaultJvmArgs = ['-Xms512m', '-Xmx2g']
+}

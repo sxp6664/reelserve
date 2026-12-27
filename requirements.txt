@@ -1,0 +1,9 @@
+numpy>=2.0
+pandas>=2.2
+onnx>=1.17
+onnxruntime>=1.20
+grpcio>=1.66
+grpcio-tools>=1.66
+protobuf>=5.28
+pytest>=8
+matplotlib>=3.8
